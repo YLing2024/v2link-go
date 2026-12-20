@@ -2,11 +2,11 @@
 # 前端产物经 go:embed 打进二进制，运行镜像只需二进制本身。
 FROM node:24-bookworm AS web
 WORKDIR /src
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+COPY frontend/package.json frontend/pnpm-lock.yaml ./
+RUN npm i -g pnpm@12.14.0 && pnpm install --frozen-lockfile
 COPY frontend/ ./
 # 构建期公开地址注入用占位值；真实部署值由运行时（nginx 反代 + PUBLIC_* 环境变量）决定。
-RUN VITE_PUBLIC_HOST=example.com VITE_PUBLIC_PATH=/v2ws VITE_API_PROXY_TARGET=http://127.0.0.1:19245 npm run build
+RUN VITE_PUBLIC_HOST=example.com VITE_PUBLIC_PATH=/v2ws VITE_API_PROXY_TARGET=http://127.0.0.1:19245 pnpm run build
 
 FROM golang:1.26-bookworm AS build
 WORKDIR /src
