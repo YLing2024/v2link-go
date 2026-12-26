@@ -67,8 +67,10 @@ beforeEach(() => {
 describe('Dashboard 多选 → Clash 订阅', () => {
   it('未选时按钮禁用；勾选/全选/清空更新计数', async () => {
     listLinksMock.mockResolvedValue([link('lk_a', '节点甲'), link('lk_b', '节点乙')])
-    render(<Dashboard />)
+    const { container } = render(<Dashboard />)
     await screen.findByText('节点甲')
+    expect(container.querySelector('.panel-card')).not.toBeNull()
+    expect(container.querySelector('.link-table.data-table')).not.toBeNull()
 
     const gen = screen.getByRole('button', { name: '生成 Clash 订阅' })
     expect(gen).toBeDisabled()
@@ -95,9 +97,7 @@ describe('Dashboard 多选 → Clash 订阅', () => {
     fireEvent.click(screen.getByLabelText('选择 节点乙'))
     fireEvent.click(screen.getByLabelText('选择 节点甲'))
     fireEvent.click(screen.getByRole('button', { name: '生成 Clash 订阅' }))
-    await waitFor(() =>
-      expect(createClashSubscriptionMock).toHaveBeenCalledWith(['lk_b', 'lk_a']),
-    )
+    await waitFor(() => expect(createClashSubscriptionMock).toHaveBeenCalledWith(['lk_b', 'lk_a']))
   })
 })
 

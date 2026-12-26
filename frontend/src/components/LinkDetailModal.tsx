@@ -28,13 +28,7 @@ const RANGES: Range[] = [
  * @param props.onClose 关闭弹窗回调
  * 副作用：打开即请求流量与第一页连接记录，切档 / 搜索 / 翻页触发相应查询。
  */
-export function LinkDetailModal({
-  link,
-  onClose,
-}: {
-  link: Link
-  onClose: () => void
-}) {
+export function LinkDetailModal({ link, onClose }: { link: Link; onClose: () => void }) {
   const [range, setRange] = useState<Range>(RANGES[0]!)
   const [points, setPoints] = useState<TrafficPoint[] | null>(null)
   const [chartErr, setChartErr] = useState('')
@@ -225,12 +219,7 @@ export function LinkDetailModal({
                 scroll={{ x: 'max-content' }}
                 sticky
               />
-              <Space
-                size={6}
-                wrap
-                className="touch-gap pager-row"
-                style={{ marginTop: 12 }}
-              >
+              <Space size={6} wrap className="touch-gap pager-row" style={{ marginTop: 12 }}>
                 <Button
                   autoInsertSpace={false}
                   size="small"

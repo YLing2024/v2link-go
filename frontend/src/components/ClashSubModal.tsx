@@ -104,12 +104,7 @@ export function ClashSubModal({ linkIds, onClose }: { linkIds: string[]; onClose
           {expired ? (
             <>
               <Typography.Text type="secondary">已过期，请重新生成</Typography.Text>
-              <Button
-                autoInsertSpace={false}
-                type="primary"
-                block
-                onClick={() => void generate()}
-              >
+              <Button autoInsertSpace={false} type="primary" block onClick={() => void generate()}>
                 重新生成
               </Button>
             </>
@@ -124,11 +119,7 @@ export function ClashSubModal({ linkIds, onClose }: { linkIds: string[]; onClose
                 剩余 {formatCountdown(remaining)}（共 {result.count} 个节点）
               </Typography.Text>
               <div className="vless-uri">{result.url}</div>
-              <Button
-                autoInsertSpace={false}
-                block
-                onClick={() => void copy(result.url, 'url')}
-              >
+              <Button autoInsertSpace={false} block onClick={() => void copy(result.url, 'url')}>
                 {copied === 'url' ? '已复制订阅链接' : '复制订阅链接'}
               </Button>
               <Button
