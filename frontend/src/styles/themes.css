@@ -1,0 +1,482 @@
+/* ==========================================================================
+   v2link antd 组件全局基调（FlClash 风格）：圆角 / 胶囊 / 柔和语义色 / 无硬边框。
+   只消费 --v2link-* 令牌；色值 / 圆角 / 阴影字面值不在此处出现。
+   ========================================================================== */
+
+/* ---------- 卡片 ---------- */
+.ant-card {
+  border: 0;
+  border-radius: var(--v2link-radius-card);
+  background: var(--v2link-surface);
+  box-shadow: var(--v2link-shadow);
+  color: var(--v2link-text);
+  transition:
+    box-shadow var(--v2link-dur) var(--v2link-ease),
+    transform var(--v2link-dur) var(--v2link-ease);
+}
+
+.ant-card-bordered {
+  border: 0;
+}
+
+.ant-card > .ant-card-head {
+  border-bottom-color: var(--v2link-line);
+}
+
+.ant-card > .ant-card-head .ant-card-head-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ant-card > .ant-card-body {
+  padding: var(--v2link-card-padding);
+}
+
+/* ---------- 分段选择器（胶囊） ---------- */
+.ant-segmented {
+  padding: 3px;
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-surface-2);
+  color: var(--v2link-text-2);
+}
+
+.ant-segmented .ant-segmented-item {
+  border-radius: var(--v2link-radius-pill);
+  color: var(--v2link-text-2);
+  transition:
+    color var(--v2link-dur-fast) var(--v2link-ease),
+    background-color var(--v2link-dur-fast) var(--v2link-ease);
+}
+
+.ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected) {
+  color: var(--v2link-text);
+  background: var(--v2link-surface-3);
+}
+
+.ant-segmented .ant-segmented-item-selected,
+.ant-segmented .ant-segmented-thumb {
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-accent);
+  color: var(--v2link-on-accent);
+  box-shadow: none;
+}
+
+.ant-segmented .ant-segmented-item-selected .ant-segmented-item-label {
+  color: var(--v2link-on-accent);
+}
+
+/* ---------- 输入框 / 选择器：软底、无硬边框、聚焦光晕 ---------- */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-picker,
+.ant-input-group-addon,
+.ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  border-color: transparent;
+  border-radius: var(--v2link-radius-control);
+  background: var(--v2link-surface-2);
+  color: var(--v2link-text);
+}
+
+.ant-input-affix-wrapper .ant-input,
+.ant-input-number .ant-input-number-input {
+  background: transparent;
+}
+
+.ant-input:hover,
+.ant-input-affix-wrapper:hover,
+.ant-input-number:hover,
+.ant-picker:hover,
+.ant-select:not(.ant-select-disabled):not(.ant-select-customize-input):hover .ant-select-selector {
+  border-color: var(--v2link-line);
+  background: var(--v2link-surface-2);
+}
+
+.ant-input:focus,
+.ant-input-focused,
+.ant-input-affix-wrapper-focused,
+.ant-input-number-focused,
+.ant-picker-focused,
+.ant-select.ant-select-focused:not(.ant-select-disabled):not(.ant-select-customize-input)
+  .ant-select-selector {
+  border-color: var(--v2link-accent);
+  box-shadow: 0 0 0 3px var(--v2link-accent-soft);
+}
+
+.ant-input::placeholder,
+.ant-select .ant-select-selection-placeholder {
+  color: var(--v2link-text-3);
+}
+
+.ant-select-dropdown .ant-select-item-option-selected {
+  background: var(--v2link-accent-soft);
+  color: var(--v2link-accent-strong);
+  font-weight: 600;
+}
+
+.ant-form-item-label > label {
+  color: var(--v2link-text-2);
+  font-size: 13px;
+}
+
+/* ---------- 按钮 ---------- */
+.ant-btn {
+  border-radius: var(--v2link-radius-control);
+  transition:
+    background-color var(--v2link-dur-fast) var(--v2link-ease),
+    border-color var(--v2link-dur-fast) var(--v2link-ease),
+    color var(--v2link-dur-fast) var(--v2link-ease),
+    box-shadow var(--v2link-dur-fast) var(--v2link-ease);
+}
+
+.ant-btn-default {
+  border-color: var(--v2link-line);
+  background: var(--v2link-surface);
+  color: var(--v2link-text);
+}
+
+.ant-btn-default:not(:disabled):hover {
+  border-color: var(--v2link-line);
+  background: var(--v2link-surface-2);
+  color: var(--v2link-text);
+}
+
+.ant-btn-default.ant-btn-dangerous {
+  border-color: var(--v2link-line);
+  background: var(--v2link-surface);
+  color: var(--v2link-error);
+}
+
+.ant-btn-default.ant-btn-dangerous:not(:disabled):hover {
+  border-color: transparent;
+  background: var(--v2link-error-soft);
+  color: var(--v2link-error);
+}
+
+.ant-btn-primary {
+  border-color: transparent;
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-accent);
+  color: var(--v2link-on-accent);
+}
+
+.ant-btn-primary:not(:disabled):hover {
+  border-color: transparent;
+  background: var(--v2link-accent-hover);
+  color: var(--v2link-on-accent);
+}
+
+.ant-btn-primary:not(:disabled):active {
+  background: var(--v2link-accent-active);
+  color: var(--v2link-on-accent);
+}
+
+.ant-btn-round {
+  border-radius: var(--v2link-radius-pill);
+}
+
+.ant-btn-text {
+  color: var(--v2link-text-2);
+}
+
+.ant-btn-text:not(:disabled):hover {
+  background: var(--v2link-surface-2);
+  color: var(--v2link-text);
+}
+
+.ant-btn-link {
+  color: var(--v2link-accent-strong);
+}
+
+.ant-btn-link:not(:disabled):hover {
+  color: var(--v2link-accent);
+}
+
+.ant-btn-link.ant-btn-dangerous {
+  color: var(--v2link-error);
+}
+
+.ant-btn-link.ant-btn-dangerous:not(:disabled):hover {
+  color: var(--v2link-error);
+}
+
+/* ---------- 表格：无竖线、舒展行高、淡底 hover ---------- */
+.ant-table-wrapper {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ant-table-wrapper .ant-table {
+  background: transparent;
+  color: var(--v2link-text);
+}
+
+.ant-table-wrapper .ant-table-container {
+  border-radius: var(--v2link-radius-tile);
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  border-bottom: 1px solid var(--v2link-line);
+  background: transparent;
+  color: var(--v2link-text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th::before {
+  display: none;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th,
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  padding: 10px 14px;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--v2link-line);
+}
+
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td,
+.ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-row-hover {
+  background: var(--v2link-surface-2);
+}
+
+/* 固定列（sticky left/right）必须用不透明表面盖住横向滚动的单元格，避免文字叠在一起。
+   窄屏解除 sticky 的规则见 style.css 的 @media (max-width: 900px)。 */
+.ant-table-wrapper .ant-table-thead > tr > th.ant-table-cell-fix-left,
+.ant-table-wrapper .ant-table-thead > tr > th.ant-table-cell-fix-right,
+.ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-fix-left,
+.ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-fix-right {
+  background: var(--v2link-surface);
+}
+
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-left,
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-right,
+.ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-fix-left.ant-table-cell-row-hover,
+.ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-fix-right.ant-table-cell-row-hover {
+  background: var(--v2link-surface-2);
+}
+
+.ant-table-wrapper .ant-table-placeholder .ant-table-cell {
+  border-bottom: 0;
+}
+
+.ant-pagination .ant-pagination-item,
+.ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination .ant-pagination-next .ant-pagination-item-link {
+  border-color: transparent;
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-surface-2);
+}
+
+.ant-pagination .ant-pagination-item a {
+  color: var(--v2link-text-2);
+}
+
+.ant-pagination .ant-pagination-item-active {
+  background: var(--v2link-accent-soft);
+}
+
+.ant-pagination .ant-pagination-item-active a {
+  color: var(--v2link-accent-strong);
+  font-weight: 600;
+}
+
+/* ---------- 浮层 / 弹窗：表面、圆角、大阴影、模糊遮罩 ---------- */
+.ant-modal-mask,
+.ant-drawer-mask {
+  background: var(--v2link-mask);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.ant-modal {
+  max-width: calc(100vw - 32px);
+}
+
+.ant-modal .ant-modal-content {
+  border-radius: var(--v2link-radius-card);
+  background: var(--v2link-surface);
+  box-shadow: var(--v2link-shadow-lg);
+}
+
+.ant-modal .ant-modal-header {
+  border-radius: var(--v2link-radius-card) var(--v2link-radius-card) 0 0;
+  background: var(--v2link-surface);
+}
+
+.ant-modal .ant-modal-title {
+  color: var(--v2link-text);
+  font-weight: 600;
+}
+
+.ant-modal .ant-modal-close:hover {
+  background: var(--v2link-surface-2);
+  color: var(--v2link-text);
+}
+
+.ant-drawer .ant-drawer-content {
+  background: var(--v2link-surface);
+  box-shadow: var(--v2link-shadow-lg);
+}
+
+.ant-drawer .ant-drawer-header {
+  border-bottom-color: var(--v2link-line);
+}
+
+.ant-dropdown .ant-dropdown-menu,
+.ant-select-dropdown,
+.ant-popover .ant-popover-inner {
+  border-radius: var(--v2link-radius-tile);
+  background: var(--v2link-surface);
+  box-shadow: var(--v2link-shadow-lg);
+}
+
+.ant-dropdown .ant-dropdown-menu {
+  padding: 6px;
+}
+
+.ant-dropdown .ant-dropdown-menu-item {
+  border-radius: var(--v2link-radius-control);
+}
+
+.ant-dropdown .ant-dropdown-menu-item:hover {
+  background: var(--v2link-surface-2);
+}
+
+.ant-tooltip .ant-tooltip-inner {
+  border-radius: var(--v2link-radius-control);
+  background: var(--v2link-surface);
+  color: var(--v2link-text);
+  box-shadow: var(--v2link-shadow-lg);
+}
+
+.ant-tooltip .ant-tooltip-arrow::before {
+  background: var(--v2link-surface);
+}
+
+/* ---------- 标签 / 提示：淡底深字语义色 ---------- */
+.ant-tag {
+  border-color: transparent;
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-surface-2);
+  color: var(--v2link-text-2);
+}
+
+.ant-tag-success,
+.ant-tag-green {
+  background: var(--v2link-success-soft);
+  color: var(--v2link-success);
+}
+
+.ant-tag-warning,
+.ant-tag-orange,
+.ant-tag-gold {
+  background: var(--v2link-warning-soft);
+  color: var(--v2link-warning);
+}
+
+.ant-tag-error,
+.ant-tag-red {
+  background: var(--v2link-error-soft);
+  color: var(--v2link-error);
+}
+
+.ant-tag-processing,
+.ant-tag-blue {
+  background: var(--v2link-accent-soft);
+  color: var(--v2link-accent-strong);
+}
+
+.ant-alert {
+  border-radius: var(--v2link-radius-tile);
+}
+
+.ant-alert .ant-alert-message {
+  color: inherit;
+}
+
+.ant-alert-success {
+  border-color: transparent;
+  background: var(--v2link-success-soft);
+  color: var(--v2link-success);
+}
+
+.ant-alert-warning {
+  border-color: transparent;
+  background: var(--v2link-warning-soft);
+  color: var(--v2link-warning);
+}
+
+.ant-alert-error {
+  border-color: transparent;
+  background: var(--v2link-error-soft);
+  color: var(--v2link-error);
+}
+
+.ant-alert-info {
+  border-color: transparent;
+  background: var(--v2link-accent-soft);
+  color: var(--v2link-accent-strong);
+}
+
+/* ---------- 开关 / 滑块 / 进度：胶囊化 ---------- */
+.ant-switch {
+  background: var(--v2link-surface-3);
+}
+
+.ant-switch.ant-switch-checked {
+  background: var(--v2link-accent);
+}
+
+.ant-switch.ant-switch-checked:hover:not(.ant-switch-disabled) {
+  background: var(--v2link-accent-hover);
+}
+
+.ant-slider .ant-slider-rail {
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-surface-2);
+}
+
+.ant-slider .ant-slider-track {
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-accent);
+}
+
+.ant-slider .ant-slider-handle::after {
+  box-shadow: 0 0 0 2px var(--v2link-accent);
+}
+
+.ant-progress .ant-progress-inner {
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-surface-2);
+}
+
+.ant-progress .ant-progress-bg {
+  border-radius: var(--v2link-radius-pill);
+}
+
+/* ---------- 文本 / 空态 ---------- */
+.ant-typography.ant-typography-secondary {
+  color: var(--v2link-text-2);
+}
+
+.ant-typography.ant-typography-danger {
+  color: var(--v2link-error);
+}
+
+.ant-empty .ant-empty-description {
+  color: var(--v2link-text-2);
+}
+
+/* ---------- 弹窗内动作行 / 胶囊快捷档 ---------- */
+.chip-row .ant-btn,
+.pager-row .ant-btn,
+.range-row .ant-btn {
+  border-radius: var(--v2link-radius-pill);
+}
+
+.modal-actions.ant-space {
+  display: flex;
+  justify-content: flex-end;
+}

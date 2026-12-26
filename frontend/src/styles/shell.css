@@ -1,0 +1,321 @@
+/* ==========================================================================
+   v2link 外壳层：柔和光斑背景、透明顶栏、菜单抽屉、内容区、底部地区条、登录页。
+   只消费 --v2link-* 令牌；桌面与窄屏共用同一组结构类，窄屏收口在 style.css。
+   ========================================================================== */
+
+/* ---------- 背景光斑：静态三色径向渐变，不动画，避免重绘卡顿 ---------- */
+.app-shell,
+.login-screen,
+.app-loading {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-shell::before,
+.login-screen::before,
+.app-loading::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 420px at 8% 6%, var(--v2link-blob-mint), transparent 70%),
+    radial-gradient(560px 460px at 94% 4%, var(--v2link-blob-lav), transparent 72%),
+    radial-gradient(520px 420px at 10% 96%, var(--v2link-blob-peach), transparent 70%);
+}
+
+/* ---------- 应用外壳 / 顶栏 ---------- */
+div.app-shell {
+  min-height: 100vh;
+  background: transparent;
+  color: var(--v2link-text);
+}
+
+header.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 64px;
+  line-height: normal;
+  padding: 0 30px;
+  background: var(--v2link-bg);
+  background: color-mix(in srgb, var(--v2link-bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 0;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--v2link-text);
+}
+
+.app-brand-mark {
+  flex-shrink: 0;
+  color: var(--v2link-text);
+}
+
+.app-brand-name.ant-typography {
+  font-family: var(--v2link-font-display);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--v2link-text);
+  white-space: nowrap;
+}
+
+.app-brand-sub.ant-typography {
+  font-size: 12px;
+  color: var(--v2link-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.app-actions .ant-btn,
+.app-menu .ant-btn {
+  border-radius: var(--v2link-radius-pill);
+}
+
+.app-menu {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+main.app-content {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--v2link-content-padding);
+  padding-bottom: 96px;
+}
+
+.app-banner {
+  margin-bottom: 16px;
+}
+
+/* 顶栏操作 / 工具条：统一圆角与间距 */
+.app-toolbar.ant-space {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 6px 10px;
+  margin-bottom: 14px;
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-surface-2);
+  color: var(--v2link-text-2);
+}
+
+.app-toolbar .ant-typography {
+  font-size: 13px;
+  color: var(--v2link-text-2);
+}
+
+.app-toolbar .ant-btn {
+  border-radius: var(--v2link-radius-pill);
+}
+
+/* ---------- 菜单抽屉 ---------- */
+.app-drawer .ant-drawer-content {
+  border-radius: var(--v2link-radius-card) 0 0 var(--v2link-radius-card);
+  background: var(--v2link-surface);
+  box-shadow: var(--v2link-shadow-lg);
+}
+
+.app-drawer .ant-drawer-header {
+  padding: 20px 20px 8px;
+  border-bottom: 0;
+}
+
+.app-drawer .ant-drawer-title {
+  font-family: var(--v2link-font-display);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--v2link-text);
+}
+
+.app-drawer .ant-drawer-body {
+  padding: 12px 20px 24px;
+}
+
+.app-drawer .ant-segmented {
+  display: flex;
+}
+
+/* ---------- 首屏加载 ---------- */
+.app-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.app-loading-logo.ant-typography {
+  margin: 0;
+  font-family: var(--v2link-font-display);
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--v2link-text);
+}
+
+/* ---------- 登录页 ---------- */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 32px 28px;
+  border-radius: var(--v2link-radius-card);
+  background: var(--v2link-surface);
+  box-shadow: var(--v2link-shadow-lg);
+  text-align: center;
+}
+
+.login-logo.ant-typography {
+  margin: 0 0 6px;
+  font-family: var(--v2link-font-display);
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--v2link-text);
+}
+
+.login-form {
+  margin-top: 22px;
+  text-align: left;
+}
+
+.login-card .ant-input,
+.login-card .ant-input-affix-wrapper {
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: var(--v2link-radius-pill);
+}
+
+.login-card .ant-btn {
+  min-height: 44px;
+  border-radius: var(--v2link-radius-pill);
+}
+
+.login-card .ant-btn-primary {
+  width: 100%;
+  font-weight: 600;
+}
+
+.login-error {
+  margin-bottom: 16px;
+}
+
+/* ---------- 底部地区连通性：悬浮胶囊条，窄屏内部横滑 ---------- */
+.regionbar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--v2link-radius-pill);
+  background: var(--v2link-surface);
+  background: color-mix(in srgb, var(--v2link-surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--v2link-shadow);
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+.regionbar-title.ant-typography {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--v2link-text-2);
+}
+
+.regionbar .ant-space {
+  flex-shrink: 0;
+}
+
+.regionbar .ant-tag {
+  margin-inline-end: 0;
+}
+
+.regionbar-ts.ant-typography {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--v2link-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  header.app-header {
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .app-actions {
+    display: none;
+  }
+
+  .app-menu {
+    display: inline-flex;
+  }
+
+  main.app-content {
+    padding: 16px 16px 96px;
+  }
+
+  .regionbar {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--v2link-radius-tile);
+  }
+
+  .regionbar-ts.ant-typography {
+    margin-left: 0;
+  }
+
+  .login-screen {
+    padding: 16px;
+  }
+
+  .login-card {
+    padding: 24px 20px;
+  }
+}

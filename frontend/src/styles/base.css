@@ -1,0 +1,109 @@
+/* ==========================================================================
+   v2link 基础层：重置、正文排版、滚动条、选区、焦点圈与 reduced-motion。
+   只消费 tokens.css 的 --v2link-* 令牌；原生画布颜色随 data-theme / 系统偏好切换。
+   ========================================================================== */
+
+html {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* 首屏样式未就绪时退回系统画布色，避免闪白/闪黑 */
+body {
+  min-height: 100vh;
+  background: Canvas;
+  color: CanvasText;
+}
+
+/* body 挂 .v2link：保留 antd cssVar（key=v2link）变量块挂载点，同时应用 FlClash 正文令牌 */
+body.v2link {
+  min-height: 100vh;
+  background: var(--v2link-bg);
+  color: var(--v2link-text);
+  font-family: var(--v2link-font-body);
+  font-size: 14px;
+  line-height: 1.5715;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--v2link-accent);
+  color: var(--v2link-on-accent);
+}
+
+/* 滚动条：细线圆头，颜色跟随令牌 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2link-line) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--v2link-line);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: var(--v2link-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--v2link-text-3);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--v2link-accent);
+}
+
+/* 原生按钮复位：排除 antd 组件（类名含 ant-），避免元素选择器盖掉 antd 外观 */
+button:not([class*='ant-']) {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+/* 键盘焦点圈：antd 自带焦点环，这里只补原生可交互元素 */
+:focus-visible:not([class*='ant-']) {
+  outline: 2px solid var(--v2link-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
