@@ -1,24 +1,21 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { App as AntdApp, ConfigProvider, theme } from 'antd'
+import { App as AntdApp, ConfigProvider } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import App from './App'
 import { useThemeMode } from './theme'
+import { buildAntdTheme } from './antdTheme'
 import './styles/style.css'
 
-// 根组件：antd ConfigProvider（中文 locale；theme.algorithm 随解析后的明暗切 default/dark）。
-// 铁律：只切 algorithm + 必要的 cssVar，不做任何自定义 token 映射（antd 默认设计语言）。
-// cssVar.key 固定 'v2link'，使 CSS 变量块挂在 .v2link 上，剩余自绘组件（弹窗/表格）可共用同一套变量。
+// 根组件：antd ConfigProvider（中文 locale；主题令牌由 antdTheme.ts 统一映射，
+// 浅色暖橙 / 深色亮蓝跟随解析后的明暗切换；cssVar.key='v2link' 与 body.v2link 对齐）。
 function Root() {
   const { resolved } = useThemeMode()
   return (
     <ConfigProvider
       locale={zhCN}
       button={{ autoInsertSpace: false }}
-      theme={{
-        algorithm: resolved === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        cssVar: { key: 'v2link' },
-      }}
+      theme={buildAntdTheme(resolved)}
     >
       <AntdApp>
         <App />
