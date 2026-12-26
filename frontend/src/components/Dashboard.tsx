@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+/**
+ * Dashboard —— v2link 主面板：链接选择列表、顶栏操作、地区状态条与各功能弹窗入口。
+ *
+ * 文件职责：持有链接列表 / 勾选态 / 弹窗状态，所有数据读写仍走 `../api`，
+ * 不在此层改变接口契约或交互文案。状态流：挂载刷新 → 渲染面板卡片 → 打开对应弹窗。
+ * 不变量：勾选集合只保存当前列表内存在的 id，关闭弹窗不清空勾选；窄屏把顶栏操作收进抽屉。
+ */
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Alert, Button, Drawer, Empty, Layout, Space, Table, Tag, Typography } from 'antd'
 import type { CheckboxProps, TableColumnsType, TableProps } from 'antd'
 import { deleteLink, listLinks, logout, revokeLink } from '../api'
@@ -13,12 +20,7 @@ import { ClashSubModal } from './ClashSubModal'
 import { RegionProbeBar } from './RegionProbeBar'
 import { ThemeSwitch } from './ThemeSwitch'
 
-// 主界面：antd Layout（顶栏 + 内容），顶栏右侧常驻主题三态切换。
-// 链接列表用 antd Table：列宽明确、操作列 fixed right（配 scroll.x）、表头 sticky（顶栏高 64）。
-// 状态列用 Tag，行内操作用 Button type=link size=small；空态用 Empty。
-// 不引入分页/排序/筛选，保持原有平铺语义与全部交互文案不变。
-// 窄屏（< 768px）把操作收进抽屉，避免挤坏布局。
-
+// 状态 -> 中文标签；颜色与语义见 STATUS_COLOR（成功 / 中性灰）。
 const STATUS_LABEL: Record<Link['status'], string> = {
   active: '使用中',
   expired: '已过期',
@@ -41,6 +43,37 @@ type ModalState =
   | { kind: 'clash' }
   | null
 
+/**
+ * 顶栏按钮用内联 SVG 图标：不引入图标依赖，统一 currentColor / aria-hidden。
+ * 仅作装饰，按钮的可访问名称仍由可见文案提供。
+ */
+function Glyph({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      className="btn-glyph"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  )
+}
+
+/**
+ * 主面板组件（无 props）。
+ *
+ * 副作用：挂载后调用 `listLinks`，吊销 / 删除会写后端并在成功后刷新列表；
+ * 行内操作与顶栏操作共用同一套状态与文案。可访问性：表格行选择复选框带
+ * `aria-label="选择 <备注或 id>"`，窄屏菜单按钮打开右侧抽屉，所有操作保留文字标签。
+ */
 export default function Dashboard() {
   const [links, setLinks] = useState<Link[]>([])
   const [loading, setLoading] = useState(true)
@@ -125,17 +158,40 @@ export default function Dashboard() {
         <Button
           autoInsertSpace={false}
           block={block}
+          icon={
+            <Glyph>
+              <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+              <path d="M20 4v5h-5" />
+            </Glyph>
+          }
           onClick={() => void refresh()}
           disabled={loading}
         >
           刷新
         </Button>
-        <Button autoInsertSpace={false} block={block} onClick={() => setModal({ kind: 'audit' })}>
+        <Button
+          autoInsertSpace={false}
+          block={block}
+          icon={
+            <Glyph>
+              <path d="M7 4h10v16H7z" />
+              <path d="M10 9h4M10 13h4M10 17h2" />
+            </Glyph>
+          }
+          onClick={() => setModal({ kind: 'audit' })}
+        >
           审计
         </Button>
         <Button
           autoInsertSpace={false}
           block={block}
+          icon={
+            <Glyph>
+              <path d="M12 3 3 8l9 5 9-5-9-5Z" />
+              <path d="M3 13l9 5 9-5" />
+              <path d="M3 17l9 5 9-5" />
+            </Glyph>
+          }
           onClick={() => setModal({ kind: 'clash' })}
           disabled={selected.size === 0}
         >
@@ -145,11 +201,27 @@ export default function Dashboard() {
           autoInsertSpace={false}
           block={block}
           type="primary"
+          icon={
+            <Glyph>
+              <path d="M12 5v14M5 12h14" />
+            </Glyph>
+          }
           onClick={() => setModal({ kind: 'create' })}
         >
           生成链接
         </Button>
-        <Button autoInsertSpace={false} block={block} type="text" onClick={logout}>
+        <Button
+          autoInsertSpace={false}
+          block={block}
+          type="text"
+          icon={
+            <Glyph>
+              <path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" />
+              <path d="M15 8l4 4-4 4M19 12H9" />
+            </Glyph>
+          }
+          onClick={logout}
+        >
           退出
         </Button>
       </Space>
@@ -281,9 +353,35 @@ export default function Dashboard() {
     <Layout className="app-shell">
       <Layout.Header className="app-header">
         <div className="app-brand">
-          <svg width="24" height="24" viewBox="0 0 512 512" aria-hidden="true" style={{ marginRight: 8 }}>
-            <rect x="128" y="196" width="150" height="120" rx="60" fill="none" stroke="currentColor" strokeWidth="28" transform="rotate(-20 203 256)" />
-            <rect x="234" y="196" width="150" height="120" rx="60" fill="none" stroke="#0E7490" strokeWidth="28" transform="rotate(-20 309 256)" />
+          <svg
+            className="app-brand-mark"
+            width="24"
+            height="24"
+            viewBox="0 0 512 512"
+            aria-hidden="true"
+          >
+            <rect
+              x="128"
+              y="196"
+              width="150"
+              height="120"
+              rx="60"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="28"
+              transform="rotate(-20 203 256)"
+            />
+            <rect
+              x="234"
+              y="196"
+              width="150"
+              height="120"
+              rx="60"
+              fill="none"
+              stroke="var(--v2link-accent)"
+              strokeWidth="28"
+              transform="rotate(-20 309 256)"
+            />
           </svg>
           <Typography.Text strong className="app-brand-name">
             v2link
@@ -299,7 +397,15 @@ export default function Dashboard() {
         </div>
         <div className="app-menu">
           <ThemeSwitch />
-          <Button autoInsertSpace={false} onClick={() => setNavOpen(true)}>
+          <Button
+            autoInsertSpace={false}
+            icon={
+              <Glyph>
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </Glyph>
+            }
+            onClick={() => setNavOpen(true)}
+          >
             菜单
           </Button>
         </div>
@@ -308,50 +414,53 @@ export default function Dashboard() {
       <Layout.Content className="app-content">
         {error && <Alert className="app-banner" type="error" showIcon message={error} />}
 
-        <Space className="app-toolbar" size={8} wrap>
-          <Typography.Text type="secondary">已选 {selected.size} 项</Typography.Text>
-          <Button
-            autoInsertSpace={false}
-            size="small"
-            onClick={selectAll}
-            disabled={links.length === 0}
-          >
-            全选
-          </Button>
-          <Button
-            autoInsertSpace={false}
-            size="small"
-            onClick={() => setSelected(new Set())}
-            disabled={selected.size === 0}
-          >
-            清空
-          </Button>
-        </Space>
+        <section className="panel-card">
+          <Space className="app-toolbar" size={8} wrap>
+            <Typography.Text type="secondary">已选 {selected.size} 项</Typography.Text>
+            <Button
+              autoInsertSpace={false}
+              size="small"
+              onClick={selectAll}
+              disabled={links.length === 0}
+            >
+              全选
+            </Button>
+            <Button
+              autoInsertSpace={false}
+              size="small"
+              onClick={() => setSelected(new Set())}
+              disabled={selected.size === 0}
+            >
+              清空
+            </Button>
+          </Space>
 
-        <Table<Link>
-          className="link-table"
-          rowKey="id"
-          columns={columns}
-          dataSource={links}
-          rowSelection={rowSelection}
-          pagination={false}
-          scroll={{ x: 'max-content' }}
-          sticky={{ offsetHeader: 64 }}
-          rowClassName={(l) => (l.status === 'active' ? '' : 'row-dim')}
-          locale={{
-            emptyText: loading ? (
-              <span>加载中…</span>
-            ) : (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无链接" />
-            ),
-          }}
-        />
+          <Table<Link>
+            className="link-table data-table"
+            rowKey="id"
+            columns={columns}
+            dataSource={links}
+            rowSelection={rowSelection}
+            pagination={false}
+            scroll={{ x: 'max-content' }}
+            sticky={{ offsetHeader: 64 }}
+            rowClassName={(l) => (l.status === 'active' ? '' : 'row-dim')}
+            locale={{
+              emptyText: loading ? (
+                <span>加载中…</span>
+              ) : (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无链接" />
+              ),
+            }}
+          />
+        </section>
       </Layout.Content>
 
       <RegionProbeBar />
 
       <Drawer
         title="v2link"
+        className="app-drawer"
         placement="right"
         width={260}
         open={navOpen}

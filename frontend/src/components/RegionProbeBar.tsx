@@ -1,16 +1,17 @@
+/**
+ * RegionProbeBar —— 底部全球连通性监控条（地区连通性监控）。
+ *
+ * 文件职责：挂载时拉取一次 `GET /api/regions/probes` 并每分钟刷新「N 分钟前」时间戳；
+ * 每个地区渲染为带 Tooltip 的胶囊 Tag，颜色阈值由 `../lib/regionProbe` 决定。
+ * 不变量：页面停留期间不轮询探测数据本身；失败不阻塞主面板，只在条内显示错误文本。
+ * 可访问性：每个 Tag 有可见名称与延迟文本，Tooltip 补充完整状态，颜色不是唯一语义。
+ */
 import { useEffect, useState } from 'react'
 import { Space, Tag, Tooltip, Typography } from 'antd'
 import { regionProbes } from '../api'
 import { formatRelative } from '../lib/format'
 import { probeLabel, toneLabel, toneOf, type RegionTone } from '../lib/regionProbe'
 import type { RegionProbeSnapshot } from '../types'
-
-// 底部全球连通性监控条（地区连通性监控）：
-//   · 数据来自后端 GET /api/regions/probes（scheduler 每 5min 一轮 + 启动即首轮）
-//   · 横向一排地区徽标：国旗 + 名称 + 延迟/失败；色 = 延迟/失败（阈值见 lib/regionProbe.ts）
-//   · 展示挂载时拉取一次（页面停留期间不主动轮询——数据源 5min 才更新，刷新页面即见最新）
-//   · 附带「N 分钟前更新」时间戳
-// 本轮仅按 antd（Tag / Tooltip / Space / Typography）重排视觉，探测逻辑、地址与阈值未动。
 
 const TICK_MS = 60_000 // 页面停留时每分钟刷新一次「N 分钟前」显示
 
@@ -21,6 +22,10 @@ const TONE_COLOR: Record<RegionTone, string> = {
   red: 'error',
 }
 
+/**
+ * 底部地区连通性状态条（无 props）。
+ * 副作用：挂载时请求一次探测快照并启动 60s 文本刷新定时器，卸载时清理。
+ */
 export function RegionProbeBar() {
   const [snap, setSnap] = useState<RegionProbeSnapshot | null>(null)
   const [err, setErr] = useState('')

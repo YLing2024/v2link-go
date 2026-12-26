@@ -60,6 +60,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- 内联按钮图标 ---------- */
+.btn-glyph {
+  flex-shrink: 0;
+}
+
 /* ---------- 二维码 / 链接（生成结果） ---------- */
 .qr {
   width: 220px;

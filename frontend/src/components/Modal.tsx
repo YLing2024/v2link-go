@@ -1,8 +1,21 @@
+/**
+ * Modal —— 通用弹窗：对 antd Modal 的薄封装。
+ *
+ * 文件职责：统一弹窗行为与外观入口（圆角、遮罩、Esc / 点击遮罩关闭），
+ * 不渲染默认底部按钮，动作按钮由调用方通过 children 自行排布。
+ * 可访问性：保留 antd 的焦点陷阱、Esc 关闭与关闭按钮 aria-label。
+ */
 import { Modal as AntdModal } from 'antd'
 
-// 通用弹窗：对 antd Modal 的薄封装，保留原有 props 语义（title / onClose / children / width）。
-// Esc 与遮罩点击关闭沿用 antd 默认行为（keyboard / maskClosable 均为 true），与改造前自绘实现一致；
-// 底部不渲染 antd 默认按钮（footer=null），动作按钮仍由各弹层自行排布，文案与顺序不变。
+/**
+ * 通用弹窗组件。
+ *
+ * @param props.title 弹窗标题（必填）
+ * @param props.onClose 关闭回调（Esc、遮罩、右上角关闭按钮共用）
+ * @param props.children 弹窗正文；动作按钮由调用方排布
+ * @param props.width 弹窗宽度（默认 420；窄屏由样式约束在视口内）
+ * @returns antd Modal；打开即挂载（open），关闭后销毁内容（destroyOnHidden）
+ */
 export default function Modal({
   title,
   onClose,
