@@ -1,3 +1,10 @@
+/**
+ * CreateModal ——「生成链接」弹窗：过期时刻为主输入，小时档为快捷填充。
+ *
+ * 文件职责：维护过期时刻 / 永久态 / 别名 / 备注与提交错误，提交走 `../api` 的
+ * `createLink`；不改变字段语义、校验规则或按钮文案。不变量：过期时刻为分钟精度，
+ * 永久态隐藏时刻输入；快捷档只回填时刻，手改时刻后清除快捷高亮。
+ */
 import { useState } from 'react'
 import { Alert, Button, Form, Input, Space, Typography } from 'antd'
 import { createLink } from '../api'
@@ -5,12 +12,10 @@ import Modal from './Modal'
 import { defaultExpiry, toDateTimeLocal, toEpochMs } from '../lib/datetime'
 import { humanDuration } from '../lib/format'
 
-// 「生成链接」弹窗：**过期时刻（分钟精度）是唯一输入**；小时档只是「一键把时刻设到此刻 + N」的便捷键，
-// 选定后仍可在日期框里手改。剩余时长以提示形式在旁边显示（用户 2026-09-14 反馈）。
-// 需求 §6：时长快捷 1h/6h/24h/3d/7d + 自定义 hours；用户 2026-09-14 追加「永久有效」档位。
-// 本轮改 antd：Modal/Form/Input/Button/Space/Alert/Typography。字段、默认值、有效期选项、
-// 校验规则与错误提示、按钮顺序与提交/刷新行为一律不变。
-
+/**
+ * 生成链接弹窗的快捷时长档；hours 为相对当前时刻的小时数。
+ * 顺序与文案是既有产品约定，改动会改变按钮排列与用户习惯。
+ */
 export const QUICK_EXPIRY: { label: string; hours: number }[] = [
   { label: '1 小时', hours: 1 },
   { label: '6 小时', hours: 6 },
@@ -19,9 +24,16 @@ export const QUICK_EXPIRY: { label: string; hours: number }[] = [
   { label: '7 天', hours: 168 },
 ]
 
-/** 绝对时刻上限（与后端 MAX_EXPIRE_ABS_DAYS 一致） */
+// 绝对时刻上限（与后端 MAX_EXPIRE_ABS_DAYS 一致）
 const MAX_EXPIRE_DAYS = 365
 
+/**
+ * 「生成链接」弹窗组件。
+ *
+ * @param props.onClose 关闭弹窗回调（取消 / 成功提交后调用）
+ * @param props.onCreated 创建成功回调；由父组件刷新列表
+ * 可访问性：表单标签可见，错误以 Alert 文本展示，提交期间禁用动作按钮防止重复提交。
+ */
 export function CreateModal({
   onClose,
   onCreated,
@@ -94,7 +106,7 @@ export function CreateModal({
       <Form layout="vertical" requiredMark={false}>
         <Form.Item label="过期时间" style={{ marginBottom: 16 }}>
           <Space direction="vertical" size={8} style={{ width: '100%' }}>
-            <Space size={8} wrap>
+            <Space size={8} wrap className="chip-row">
               {QUICK_EXPIRY.map((q) => (
                 <Button
                   key={q.hours}
@@ -147,7 +159,7 @@ export function CreateModal({
 
         {err && <Alert type="error" showIcon message={err} style={{ marginBottom: 12 }} />}
 
-        <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+        <Space className="modal-actions" style={{ width: '100%', justifyContent: 'flex-end' }}>
           <Button autoInsertSpace={false} onClick={onClose} disabled={submitting}>
             取消
           </Button>

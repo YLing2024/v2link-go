@@ -1,3 +1,10 @@
+/**
+ * ActModal ——「编辑过期时间」弹窗：直接改过期时刻或转永久。
+ *
+ * 文件职责：维持限时 / 永久两种模式与二次确认语义，提交走 `../api` 的 `extendLink`；
+ * 不改变校验规则、确认文案或按钮顺序。不变量：缩短有效期与转永久都需要确认；
+ * 永久链接填时刻即转为限时。
+ */
 import { useState } from 'react'
 import { Alert, Button, Form, Input, Space, Typography } from 'antd'
 import Modal from './Modal'
@@ -6,15 +13,16 @@ import { toDateTimeLocal, toEpochMs } from '../lib/datetime'
 import { humanDuration } from '../lib/format'
 import type { Link } from '../types'
 
-// 「编辑过期时间」弹窗（用户 2026-09-14 反馈：这不是「延长/延时」，而是直接改过期时刻）。
-//   · 主输入 = 过期时刻（datetime-local，分钟精度），预填当前到期时刻
-//   · 限时链接可「转为永久」；永久链接无到期时刻，填时刻即转回限时
-//   · 提前（缩短有效期）提交前二次确认；剩余时长以提示形式显示在旁边
-// 本轮改 antd：Modal/Form/Input/Button/Space/Alert/Typography。字段、校验规则与错误提示、
-// 二次确认文案与按钮顺序、提交/刷新行为一律不变。
-
 type Mode = 'finite' | 'permanent'
 
+/**
+ * 编辑过期时间弹窗。
+ *
+ * @param props.link 当前链接；限时链接预填到期时刻，永久链接初始为空
+ * @param props.onClose 关闭弹窗回调
+ * @param props.onDone 提交成功回调，参数为后端返回的更新后链接
+ * 可访问性：错误以 Alert 文本提示，提交中禁用动作按钮；输入框支持回车提交。
+ */
 export function ActModal({
   link,
   onClose,
@@ -89,7 +97,7 @@ export function ActModal({
       <Form layout="vertical" requiredMark={false}>
         {!link.permanent && (
           <Form.Item label="方式" style={{ marginBottom: 16 }}>
-            <Space size={8} wrap>
+            <Space size={8} wrap className="chip-row">
               <Button
                 autoInsertSpace={false}
                 type={mode === 'finite' ? 'primary' : 'default'}
@@ -130,7 +138,7 @@ export function ActModal({
 
         {err && <Alert type="error" showIcon message={err} style={{ marginBottom: 12 }} />}
 
-        <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+        <Space className="modal-actions" style={{ width: '100%', justifyContent: 'flex-end' }}>
           <Button autoInsertSpace={false} onClick={onClose} disabled={submitting}>
             取消
           </Button>

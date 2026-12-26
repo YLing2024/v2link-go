@@ -107,6 +107,10 @@
   text-align: center;
 }
 
+.result-panel .ant-btn {
+  border-radius: var(--v2link-radius-pill);
+}
+
 /* ---------- 流量曲线（ECharts：容器尺寸，颜色由组件从令牌读取） ---------- */
 .traffic-chart {
   position: relative;
@@ -172,6 +176,14 @@
     display: flex;
     flex-wrap: wrap;
     border-radius: var(--v2link-radius-tile);
+  }
+
+  .search-row.ant-space {
+    width: 100%;
+  }
+
+  .search-row .conn-search-input {
+    width: 100% !important;
   }
 }
 

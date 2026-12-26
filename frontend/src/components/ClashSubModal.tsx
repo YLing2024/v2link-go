@@ -1,3 +1,10 @@
+/**
+ * ClashSubModal —— 生成 / 抓取 Clash 临时订阅。
+ *
+ * 文件职责：打开即按 linkIds 顺序 POST 创建订阅，展示二维码、订阅链接、导入链接、
+ * 剩余倒计时与过期重新生成；不改变请求参数或提示文案。订阅 token 视作凭据，不写日志。
+ * 可访问性：二维码有 alt，复制结果由按钮文案回显。
+ */
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Space, Typography } from 'antd'
 import QRCode from 'qrcode'
@@ -5,12 +12,6 @@ import Modal from './Modal'
 import { createClashSubscription } from '../api'
 import { formatCountdown } from '../lib/format'
 import type { ClashSubResult } from '../types'
-
-// 生成 Clash 订阅（多选节点）：打开即调 POST，展示二维码 + 订阅链接 + 一键导入链接 + 倒计时。
-// 订阅是临时凭证：过期后提示重新生成（同一批 linkIds 再 POST 一次）。
-// 勾选态由父组件 Dashboard 持有，本组件只消费 linkIds，关闭不改变勾选。
-// 本轮改 antd：Modal/Space/Typography/Button/Alert。二维码仍由 qrcode 生成 dataURL（保留原渲染能力，
-// 只换外层容器与说明文字排版）；订阅地址、参数说明、复制内容与提示一律不变。
 
 /** ttl 秒数 → 中文提示片段：600 → 「10 分钟」，90 → 「2 分钟」，45 → 「45 秒」 */
 function ttlLabel(seconds: number): string {
@@ -21,6 +22,13 @@ function ttlLabel(seconds: number): string {
   return `${seconds} 秒`
 }
 
+/**
+ * Clash 订阅弹窗。
+ *
+ * @param props.linkIds 勾选的链接 id 列表（顺序即请求顺序，保持用户勾选顺序）
+ * @param props.onClose 关闭弹窗回调；关闭不改变父组件勾选态
+ * 副作用：挂载 / linkIds 变化时创建一个临时订阅；每秒刷新倒计时。
+ */
 export function ClashSubModal({ linkIds, onClose }: { linkIds: string[]; onClose: () => void }) {
   const [result, setResult] = useState<ClashSubResult | null>(null)
   const [loading, setLoading] = useState(true)
@@ -86,7 +94,13 @@ export function ClashSubModal({ linkIds, onClose }: { linkIds: string[]; onClose
       ) : error ? (
         <Alert type="error" showIcon message={error} />
       ) : result ? (
-        <Space direction="vertical" size={14} align="center" style={{ width: '100%' }}>
+        <Space
+          direction="vertical"
+          size={14}
+          align="center"
+          className="result-panel"
+          style={{ width: '100%' }}
+        >
           {expired ? (
             <>
               <Typography.Text type="secondary">已过期，请重新生成</Typography.Text>

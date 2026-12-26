@@ -1,3 +1,10 @@
+/**
+ * LinkDetailModal —— 单链接追溯视图：流量趋势 + 连接记录。
+ *
+ * 文件职责：按 24h / 7d / 30d 档位拉取流量曲线，按关键字 / offset 分页拉取连接记录；
+ * 不改变查询参数、分页文案或按钮顺序。表格带 scroll.x，窄屏在容器内部横滑。
+ * 可访问性：搜索框回车触发查询，图表容器有 role="img" 与中文 aria-label。
+ */
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Empty, Input, Space, Table, Typography } from 'antd'
 import type { TableColumnsType } from 'antd'
@@ -5,14 +12,6 @@ import { linkConnections, linkTraffic } from '../api'
 import type { ConnectionRecord, Link, TrafficPoint } from '../types'
 import Modal from './Modal'
 import TrafficChart from './TrafficChart'
-
-// 单链接追溯视图（监控 + B §3）：
-//   顶部「流量趋势」：近 24h / 近 7d / 近 30d 三个快捷档（bucket 随之 hour/day）
-//   底部「连接记录」：时间/目标域名/端口/用户搜索，分页
-// 数据量大走接口分页；曲线量小一次拉完。
-// 本轮改 antd：Modal/Button/Space/Input/Table/Typography/Empty。表格加 sticky 表头；
-// 表格加 scroll.x：窄屏可横向滚动，避免右侧列（用户）被裁切。
-// 分页沿用原「N 条 · 第 x/y 页」文案与按钮顺序（不换成 antd Pagination，避免改文案）。
 
 type Range = { label: string; hours: number; bucket: 'hour' | 'day' }
 
@@ -22,6 +21,13 @@ const RANGES: Range[] = [
   { label: '30d', hours: 24 * 30, bucket: 'day' },
 ]
 
+/**
+ * 链接详情弹窗。
+ *
+ * @param props.link 目标链接；标题优先显示备注，缺省显示 id
+ * @param props.onClose 关闭弹窗回调
+ * 副作用：打开即请求流量与第一页连接记录，切档 / 搜索 / 翻页触发相应查询。
+ */
 export function LinkDetailModal({
   link,
   onClose,
@@ -120,7 +126,7 @@ export function LinkDetailModal({
             style={{ width: '100%', justifyContent: 'space-between', marginBottom: 10 }}
           >
             <Typography.Text strong>流量趋势</Typography.Text>
-            <Space size={8} wrap>
+            <Space size={8} wrap className="range-row">
               {RANGES.map((r) => (
                 <Button
                   key={r.label}
@@ -157,9 +163,10 @@ export function LinkDetailModal({
             style={{ width: '100%', justifyContent: 'space-between', marginBottom: 10 }}
           >
             <Typography.Text strong>连接记录</Typography.Text>
-            <Space size={6} wrap className="touch-gap">
+            <Space size={6} wrap className="touch-gap search-row">
               <Input
                 size="small"
+                className="conn-search-input"
                 style={{ width: 200 }}
                 placeholder="按域名搜索（如 google）"
                 value={searchInput}
@@ -209,6 +216,7 @@ export function LinkDetailModal({
           ) : (
             <>
               <Table<ConnectionRecord>
+                className="data-table"
                 rowKey="id"
                 size="small"
                 columns={columns}
@@ -217,7 +225,12 @@ export function LinkDetailModal({
                 scroll={{ x: 'max-content' }}
                 sticky
               />
-              <Space size={6} wrap className="touch-gap" style={{ marginTop: 12 }}>
+              <Space
+                size={6}
+                wrap
+                className="touch-gap pager-row"
+                style={{ marginTop: 12 }}
+              >
                 <Button
                   autoInsertSpace={false}
                   size="small"

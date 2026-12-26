@@ -1,15 +1,16 @@
+/**
+ * AuditModal —— 操作审计日志弹窗（分页）。
+ *
+ * 文件职责：按 limit/offset 请求 `auditLog`，把 create/revoke/extend/link_delete/
+ * clash_sub_create 渲染为语义胶囊 Tag 与详情摘要；不改变字段顺序或分页文案。
+ * 表格带 scroll.x，窄屏在容器内部横滑；动作文案与颜色同时表达语义（颜色非唯一线索）。
+ */
 import { useEffect, useState } from 'react'
 import { Alert, Button, Space, Table, Tag, Typography } from 'antd'
 import type { TableColumnsType } from 'antd'
 import { auditLog } from '../api'
 import type { AuditRecord } from '../types'
 import Modal from './Modal'
-
-// 操作审计（审计）：后台 create/revoke/extend 留痕列表（分页）。
-// 入口放 Dashboard 顶部栏「审计」。
-// 本轮改 antd：Modal/Table/Tag/Typography/Button/Alert/Space。字段与顺序（时间/操作人/动作/链接/详情）不变；
-// 动作标签用 antd Tag 预设色（语义与原 audit-* 一致）；分页沿用原文案与按钮顺序。
-// 表格加 scroll.x：窄屏可横向滚动，避免右侧列（详情）被裁切。
 
 const ACTION_LABEL: Record<AuditRecord['action'], string> = {
   create: '生成',
@@ -28,6 +29,12 @@ const ACTION_COLOR: Record<AuditRecord['action'], string | undefined> = {
   clash_sub_create: undefined,
 }
 
+/**
+ * 操作审计弹窗。
+ *
+ * @param props.onClose 关闭弹窗回调
+ * 副作用：挂载与翻页时请求 `auditLog({ limit: 30, offset })`；卸载后忽略过期响应。
+ */
 export function AuditModal({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<AuditRecord[]>([])
   const [total, setTotal] = useState(0)
@@ -101,6 +108,7 @@ export function AuditModal({ onClose }: { onClose: () => void }) {
       ) : (
         <>
           <Table<AuditRecord>
+            className="data-table"
             rowKey="id"
             size="small"
             columns={columns}
@@ -109,7 +117,7 @@ export function AuditModal({ onClose }: { onClose: () => void }) {
             scroll={{ x: 'max-content' }}
             sticky
           />
-          <Space size={6} wrap className="touch-gap" style={{ marginTop: 12 }}>
+          <Space size={6} wrap className="touch-gap pager-row" style={{ marginTop: 12 }}>
             <Button
               autoInsertSpace={false}
               size="small"
